@@ -139,7 +139,7 @@ models:
       pon_count_registered_onts: \SwitcherCore\Modules\CData\PortCountRegisteredOnts
       pon_onts_status: \SwitcherCore\Modules\CData\OntListWithStatuses
       pon_onts_mac_addr: \SwitcherCore\Modules\CData\OntMacAddress
-      pon_onts_optical: \SwitcherCore\Modules\CData\OntOpticalInfo
+      pon_onts_optical: \SwitcherCore\Modules\CData\OntOpticalInfoFD12
       pon_onts_reasons: \SwitcherCore\Modules\CData\OntReasons
       pon_onts_vendor: \SwitcherCore\Modules\CData\OntVendorInfo
       uni_interfaces_status: \SwitcherCore\Modules\CData\OntUniPortsStatus
@@ -170,6 +170,7 @@ models:
     extra:
       pon_type: EPON
       pon_port_size: 64
+      olt_rx_snmp: true
       console_conn_type: cdata
       console_commands_after_connect:
         - {command: enable, check_password: true}
@@ -206,7 +207,7 @@ models:
       pon_onts_status: \SwitcherCore\Modules\CData\OntListWithStatuses
       pon_onts_mac_addr: \SwitcherCore\Modules\CData\OntMacAddress
       uni_interfaces_status: \SwitcherCore\Modules\CData\OntUniPortsStatus
-      pon_onts_optical: \SwitcherCore\Modules\CData\OntOpticalInfo
+      pon_onts_optical: \SwitcherCore\Modules\CData\OntOpticalInfoFD12
       pon_onts_reasons: \SwitcherCore\Modules\CData\OntReasons
       pon_onts_vendor: \SwitcherCore\Modules\CData\OntVendorInfo
       fdb: \SwitcherCore\Modules\CData\FdbTableConsole
@@ -238,6 +239,7 @@ models:
     extra:
       pon_type: EPON
       pon_port_size: 64
+      olt_rx_snmp: false # returns wrong values
       console_conn_type: cdata
       console_commands_after_connect:
         - {command: enable, check_password: true}
@@ -284,7 +286,7 @@ models:
       pon_onts_status: \SwitcherCore\Modules\CData\OntListWithStatuses
       pon_onts_mac_addr: \SwitcherCore\Modules\CData\OntMacAddress
       uni_interfaces_status: \SwitcherCore\Modules\CData\OntUniPortsStatus
-      pon_onts_optical: \SwitcherCore\Modules\CData\OntOpticalInfo
+      pon_onts_optical: \SwitcherCore\Modules\CData\OntOpticalInfoFD12
       pon_onts_reasons: \SwitcherCore\Modules\CData\OntReasons
       pon_onts_vendor: \SwitcherCore\Modules\CData\OntVendorInfo
       fdb: \SwitcherCore\Modules\CData\FdbTableConsole
@@ -316,10 +318,12 @@ models:
     extra:
       pon_type: EPON
       pon_port_size: 64
+      olt_rx_snmp: true
       console_conn_type: cdata
       console_commands_after_connect:
         - {command: enable, check_password: true}
         - config
+        - vty output show-all
       interfaces:
         - {name: ge0/0/1, id: 16777472,  xid: 1, type: 1G-SFP}
         - {name: ge0/0/2, id: 16777728,  xid: 2, type: 1G-SFP}
