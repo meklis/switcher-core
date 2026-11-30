@@ -305,7 +305,7 @@ models:
      - snmp
      - console
    oids:
-     - ./oids/dlink/dgs-1210-28xs-me-b1.yml
+     - ./oids/dlink/dgs-1210-28x-me-b1.yml
      - ./oids/dlink/dgs-1210-28x-me-b1-acl.yml
    detect: {description: ^DGS-1210-28X\/ME\/B1$,  objid: ^.*171.10.76 }
    extra:
@@ -407,7 +407,7 @@ models:
    oids:
      - ./oids/dlink/common-diag-cable.yml
      - ./oids/dlink/common-agent-info.yml
-     - ./oids/dlink/dgs-1210-28xs-me-b1.yml
+     - ./oids/dlink/dgs-1210-28-me-b1.yml
      - ./oids/dlink/dgs-1210-28-me-b2-acl.yml
    detect: {description: DGS-1210-28\/ME\/B2,  objid: ^.1.3.6.1.4.1.171 }
    extra:
@@ -419,7 +419,8 @@ models:
      parse_interface: \SwitcherCore\Modules\Dlink\ParseInterface
      bandwidth_info: \SwitcherCore\Modules\Dlink\BandwidthInfo
      fdb: \SwitcherCore\Modules\Dlink\Fdb\DefaultParser
-     link_info: \SwitcherCore\Modules\Dlink\Link\DefaultParser
+     link_info: \SwitcherCore\Modules\Dlink\Link\DlinkDgs1210Parser
+     cable_diag: \SwitcherCore\Modules\Dlink\CableDiag\DlinkParser
      interface_counters: \SwitcherCore\Modules\Dlink\Counters\DefaultParser
      system: \SwitcherCore\Modules\Dlink\System\DefaultParser
      vlans: \SwitcherCore\Modules\Dlink\Vlan\DlinkVlanParser

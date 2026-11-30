@@ -37,7 +37,7 @@ class PvidParser extends SwitchesPortAbstractModule
         if($filter['interface']) {
             $interface = $this->parseInterface($filter['interface']);
             foreach ($formated as $num=>$val) {
-                if($interface['id'] != $val['port']) {
+                if($interface['id'] != $val['interface']['id']) {
                     unset($formated[$num]);
                 }
             }
@@ -54,12 +54,8 @@ class PvidParser extends SwitchesPortAbstractModule
 
         if($filter['interface']) {
             $interface = $this->parseInterface($filter['interface']);
-            $indexes = [];
-            foreach ($this->getIndexes() as $index=>$port) {
-                $indexes[$port] = $index;
-            }
             foreach ($oids as $num=>$oid) {
-                $oids[$num] .= ".{$indexes[$interface['id']]}";
+                $oids[$num] .= ".{$interface['id']}";
             }
         }
         $oidObjects = [];
