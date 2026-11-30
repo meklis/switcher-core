@@ -4,3 +4,7 @@
 - {name: dlink.sysPortCtrlState, oid: .1.3.6.1.4.1.171.11.117.1.3.2.3.2.1.4, values: {2: Disabled, 3: Enabled}}
 
 
+
+# bandwidth_control, kbit/s
+- {name: dlink.BandwidthRxRate, oid: .1.3.6.1.4.1.171.12.61.3.1.1.2}
+- {name: dlink.BandwidthTxRate, oid: .1.3.6.1.4.1.171.12.61.3.1.1.3}

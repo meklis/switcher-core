@@ -246,6 +246,8 @@ models:
       multi_console_command: \SwitcherCore\Modules\ZTE\C600Series\MultiRawConsoleCommand
       gpon_profiles: \SwitcherCore\Modules\ZTE\C600Series\GponOntProfileList
       pon_profiles: \SwitcherCore\Modules\ZTE\C600Series\GponOntProfileList
+      pon_traffic_profiles: \SwitcherCore\Modules\ZTE\C600Series\TrafficProfiles
+      pon_onts_service_profile: \SwitcherCore\Modules\ZTE\C600Series\OntsServiceProfile
       fdb: \SwitcherCore\Modules\ZTE\C600Series\Fdb
       vlans: \SwitcherCore\Modules\ZTE\C600Series\Vlans
       pon_onts_reasons: \SwitcherCore\Modules\ZTE\C600Series\OntReasons

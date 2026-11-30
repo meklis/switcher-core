@@ -20,12 +20,14 @@ models:
     - ./oids/dlink/des-3526.yml
    detect: {description: ^DES-3526 Fast-Ethernet Switch$,  objid: 171\.10\.64\.1$ }
    extra:
+     bandwidth_unit: mbit
      diag_linkup: false
      console_conn_type: dlink
      console_commands_after_connect:
        - disa clip
    modules:
      parse_interface: \SwitcherCore\Modules\Dlink\ParseInterface
+     bandwidth_info: \SwitcherCore\Modules\Dlink\BandwidthInfo
      fdb: \SwitcherCore\Modules\Dlink\Fdb\DefaultParser
      link_info: \SwitcherCore\Modules\Dlink\Link\DlinkDes3526Parser
      interface_counters: \SwitcherCore\Modules\Dlink\Counters\DefaultParser

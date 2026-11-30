@@ -158,7 +158,7 @@ class GetProfiles extends CDataAbstractModuleFD16xxV3
             }
             $entries[] = [
                 'id' => (int)$cells[0],
-                'name' => $cells[1],
+                'name' => trim($cells[1], '"'),
                 '_cir' => $this->normalizeNumeric($cells[2]),
                 '_pir' => $this->normalizeNumeric($cells[3]),
                 '_cbs' => $this->normalizeNumeric($cells[4]),

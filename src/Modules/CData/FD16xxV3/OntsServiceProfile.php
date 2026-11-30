@@ -139,8 +139,8 @@ class OntsServiceProfile extends CDataAbstractModuleFD16xxV3
                 'admin_status' => $this->mapAdminStatus($cells[12]),
                 'online_state' => $this->mapOnlineState($cells[12]),
                 'description' => null,
-                'up_traffic_profile' => null,
-                'down_traffic_profile' => null,
+                'up_traffic_profile' => $this->normalizeTrafficId($this->normalizeNumeric($cells[10])),
+                'down_traffic_profile' => $this->normalizeTrafficId($this->normalizeNumeric($cells[11])),
                 'method' => $this->normalizeString($cells[13]),
                 'config_status' => $this->normalizeString($cells[14]),
             ];
@@ -214,7 +214,8 @@ class OntsServiceProfile extends CDataAbstractModuleFD16xxV3
 
         $entries = [];
         foreach ($columns['srv_port.pon_port'] as $idx => $portRow) {
-            $port = (int)$portRow['value'];
+            // в SNMP номер PON-порта 0-based, в CLI и интерфейсах - с 1
+            $port = (int)$portRow['value'] + 1;
             $onu = isset($columns['srv_port.onu_id'][$idx]) ? (int)$columns['srv_port.onu_id'][$idx]['value'] : null;
             if ($onu === null) {
                 continue;

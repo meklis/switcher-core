@@ -239,10 +239,11 @@
     - {name: vlan_id, pattern: '^[0-9]{1,4}$', required: no}
   descr: Vlans on L3 devices
 
-- name: interface_rate_limits
+- name: bandwidth_info
   arguments:
     - {name: interface, pattern: '.*', required: no}
     - {name: load_only, pattern: '.*', required: no}
+  descr: Fixed rate limits on port/ONU (rx/tx in kbit/s, null - no limit)
 
 
 - name: interface_info
@@ -365,6 +366,9 @@
 #Get ONU state by interface
 - name: pon_profiles
   descr: Return list of profiles on OLT (included EPON/GPON data)
+
+- name: pon_traffic_profiles
+  descr: Traffic (rate limit) profiles in common format - id, name, _cir, _pir (kbit/s), _bind
 
 - name: card_list
   descr: Listing of cards on OLT

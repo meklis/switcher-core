@@ -26,6 +26,7 @@ models:
         - disa clip
     modules:
       parse_interface: \SwitcherCore\Modules\Dlink\ParseInterface
+      bandwidth_info: \SwitcherCore\Modules\Dlink\BandwidthInfo
       fdb: \SwitcherCore\Modules\Dlink\Fdb\DefaultParser
       interface_counters: \SwitcherCore\Modules\Dlink\Counters\DefaultParser
       system: \SwitcherCore\Modules\Dlink\System\DefaultParser
