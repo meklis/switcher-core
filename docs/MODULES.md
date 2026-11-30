@@ -15045,6 +15045,14 @@
       
     
     
+### [bandwidth_info](#bandwidth_info) - Fixed rate limits on port/ONU (rx/tx in kbit/s, null - no limit) 
+    
+**Аргументы:**    
+- **interface**, проверка выражением: *.**    
+- **load_only**, проверка выражением: *.**    
+      
+    
+    
 ### [bgp_info](#bgp_info) - BGP information 
       
     
@@ -16458,14 +16466,6 @@ true
     
 **Аргументы:**    
 - **name**, проверка выражением: *^[0-9a-zA-Z_-]{1,16}$*    
-      
-    
-    
-### [interface_rate_limits](#interface_rate_limits) -  
-    
-**Аргументы:**    
-- **interface**, проверка выражением: *.**    
-- **load_only**, проверка выражением: *.**    
       
     
     
@@ -23544,6 +23544,10 @@ true
     
     
 ### [pon_profiles](#pon_profiles) - Return list of profiles on OLT (included EPON/GPON data) 
+      
+    
+    
+### [pon_traffic_profiles](#pon_traffic_profiles) - Traffic (rate limit) profiles in common format - id, name, _cir, _pir (kbit/s), _bind 
       
     
     
