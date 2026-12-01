@@ -33,6 +33,7 @@ class OntsServiceProfile extends ModuleAbstract
         foreach ($this->getModule('pon_traffic_profiles')->listProfiles() as $p) {
             $ids[$p['name']] = $p['id'];
         }
+        $profiles = $this->parseTrafficProfiles($output, $ids);
 
         $this->response = [];
         foreach ($this->parseVports($output) as $vport) {
@@ -66,6 +67,8 @@ class OntsServiceProfile extends ModuleAbstract
                     'down_traffic_profile' => $down !== null && isset($ids[$down]) ? $ids[$down] : null,
                     '_up_traffic_profile_name' => $up,
                     '_down_traffic_profile_name' => $down,
+                    '_up_traffic_profile_info' => $up !== null ? ($profiles[$up] ?? null) : null,
+                    '_down_traffic_profile_info' => $down !== null ? ($profiles[$down] ?? null) : null,
                     'method' => null,
                     'config_status' => null,
                     'interface' => $iface,
@@ -73,6 +76,27 @@ class OntsServiceProfile extends ModuleAbstract
             }
         }
         return $this;
+    }
+
+    /**
+     * Profile definitions are present only in `show running-config msan`, not in the config of single vport.
+     * @return array [name => [id, name, _cir, _pir, _cbs, _pbs]]
+     */
+    private function parseTrafficProfiles($output, $ids)
+    {
+        $profiles = [];
+        preg_match_all('/^traffic-profile\s+(\S+)\s+cir\s+(\d+)\s+cbs\s+(\d+)\s+pir\s+(\d+)\s+pbs\s+(\d+)/m', $output, $m, PREG_SET_ORDER);
+        foreach ($m as $p) {
+            $profiles[$p[1]] = [
+                'id' => $ids[$p[1]] ?? null,
+                'name' => $p[1],
+                '_cir' => (int)$p[2],
+                '_pir' => (int)$p[4],
+                '_cbs' => (int)$p[3],
+                '_pbs' => (int)$p[5],
+            ];
+        }
+        return $profiles;
     }
 
     /**

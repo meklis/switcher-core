@@ -104,7 +104,6 @@ class OntListWithStatuses extends ModuleAbstract
                 }
             }
         } catch (\Exception $e) {
-            throw new \Exception($e);
         }
         try {
             $data = $this->getResponseByName('epon.ont.adminState', $resp);
@@ -136,54 +135,89 @@ class OntListWithStatuses extends ModuleAbstract
      */
     public function run($filter = [])
     {
+        $loadOnly = ['status', 'bind_status', 'admin_state'];
+        if (!empty($filter['load_only'])) {
+            $loadOnly = array_map('trim', explode(",", $filter['load_only']));
+        }
+        $gpon = $this->isGponCardsExist();
+        $epon = $this->isEponCardsExist();
+        // по всем ONU GPON - одна команда консоли (~2 с) вместо SNMP walk phaseState + adminState (~8 с)
+        $gponFromConsole = $gpon && empty($filter['interface']);
 
         $oidRequests = [];
-        if ($filter['load_only']) {
-            $loadOnly = array_map(function ($e) {
-                return trim($e);
-            }, explode(",", $filter['load_only']));
-            if (in_array('admin_state', $loadOnly)) {
-                if ($this->isGponCardsExist()) $oidRequests[] = $this->oids->getOidByName('gpon.ont.adminState');
-                if ($this->isEponCardsExist()) $oidRequests[] = $this->oids->getOidByName('epon.ont.adminState');
-            }
-            if (in_array('status', $loadOnly)) {
-                if ($this->isGponCardsExist()) $oidRequests[] = $this->oids->getOidByName('gpon.ont.phaseState');
-                if ($this->isEponCardsExist()) $oidRequests[] = $this->oids->getOidByName('epon.ont.mgmtOnlineStatus');
-            }
-            if (in_array('bind_status', $loadOnly)) {
-                if ($this->isEponCardsExist()) $oidRequests[] = $this->oids->getOidByName('epon.ont.lastOfflineReason');
-            }
-        } else {
-            if ($this->isGponCardsExist()) $oidRequests[] = $this->oids->getOidByName('gpon.ont.adminState');
-            if ($this->isGponCardsExist()) $oidRequests[] = $this->oids->getOidByName('gpon.ont.phaseState');
-            if ($this->isEponCardsExist()) $oidRequests[] = $this->oids->getOidByName('epon.ont.mgmtOnlineStatus');
-            if ($this->isEponCardsExist()) $oidRequests[] = $this->oids->getOidByName('epon.ont.adminState');
-            if ($this->isEponCardsExist()) $oidRequests[] = $this->oids->getOidByName('epon.ont.lastOfflineReason');
+        if (in_array('admin_state', $loadOnly)) {
+            if ($gpon && !$gponFromConsole) $oidRequests[] = $this->oids->getOidByName('gpon.ont.adminState');
+            if ($epon) $oidRequests[] = $this->oids->getOidByName('epon.ont.adminState');
         }
-        $oids = [];
-        foreach ($oidRequests as $oid) {
-            $oids[] = $oid->getOid();
+        if (in_array('status', $loadOnly)) {
+            if ($gpon && !$gponFromConsole) $oidRequests[] = $this->oids->getOidByName('gpon.ont.phaseState');
+            if ($epon) $oidRequests[] = $this->oids->getOidByName('epon.ont.mgmtOnlineStatus');
         }
-        if ($filter['interface']) {
-            $iface = $this->parseInterface($filter['interface']);
-            $oids = array_map(function ($e) use ($iface) {
-                return $e . "." . $iface['_oid_id'];
-            }, $oids);
-            $oids = array_map(function ($e) {
-                return \SnmpWrapper\Oid::init($e);
-            }, $oids);
-            $this->response = $this->formate($this->formatResponse(
-                $this->snmp->get($oids)
-            ));
-        } else {
-            $oids = array_map(function ($e) {
-                return \SnmpWrapper\Oid::init($e);
-            }, $oids);
-            $this->response = $this->formate($this->formatResponse(
-                $this->snmp->walk($oids)
-            ));
+        if (in_array('bind_status', $loadOnly)) {
+            if ($epon) $oidRequests[] = $this->oids->getOidByName('epon.ont.lastOfflineReason');
         }
+        $oids = array_map(function ($oid) {
+            return $oid->getOid();
+        }, $oidRequests);
+
+        $response = [];
+        if ($oids) {
+            if (!empty($filter['interface'])) {
+                $iface = $this->parseInterface($filter['interface']);
+                $response = $this->formate($this->formatResponse($this->snmp->get(array_map(function ($e) use ($iface) {
+                    return \SnmpWrapper\Oid::init($e . "." . $iface['_oid_id']);
+                }, $oids))));
+            } else {
+                $response = $this->formate($this->formatResponse($this->snmp->walk(array_map(function ($e) {
+                    return \SnmpWrapper\Oid::init($e);
+                }, $oids))));
+            }
+        }
+        if ($gponFromConsole) {
+            $response = array_merge($this->gponStatesFromConsole($loadOnly), $response);
+        }
+        $this->response = $response;
         return $this;
+    }
+
+    // значения приводятся к SNMP (gpon.ont.phaseState / gpon.ont.adminState)
+    const CONSOLE_PHASE_STATES = [
+        'working' => 'Online',
+        'dyinggasp' => 'PowerOff',
+        'los' => 'LOS',
+        'offline' => 'Offline',
+        'logging' => 'Logging',
+        'syncmib' => 'SyncMib',
+        'authfailed' => 'AuthFailed',
+    ];
+    const CONSOLE_ADMIN_STATES = [
+        'enable' => 'Enabled',
+        'disable' => 'Disabled',
+    ];
+
+    /**
+     * `show gpon onu state`: OnuIndex, Admin state, OMCC state, Phase state, Speed mode
+     */
+    protected function gponStatesFromConsole($loadOnly)
+    {
+        $output = $this->telnet->exec("show gpon onu state", true, '#\s*$');
+        $result = [];
+        foreach (preg_split('/\r?\n/', $output) as $line) {
+            if (!preg_match('/^(\d+\/\d+\/\d+:\d+)\s+(\S+)\s+\S+\s+(\S+)/', trim($line), $m)) {
+                continue;
+            }
+            $phase = self::CONSOLE_PHASE_STATES[strtolower($m[3])] ?? $m[3];
+            $statusLoaded = in_array('status', $loadOnly);
+            $result[] = [
+                'interface' => $this->parseInterface("gpon_onu-{$m[1]}"),
+                'status' => $statusLoaded ? ($phase == 'Online' ? 'Online' : 'Offline') : null,
+                'bind_status' => $statusLoaded ? $phase : null,
+                'admin_state' => in_array('admin_state', $loadOnly) ? (self::CONSOLE_ADMIN_STATES[strtolower($m[2])] ?? $m[2]) : null,
+            ];
+        }
+        return array_values(array_filter($result, function ($e) {
+            return $e['status'] != null || $e['admin_state'] != null || $e['bind_status'] != null;
+        }));
     }
 
     public function getPrettyFiltered($filter = [])
