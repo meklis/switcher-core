@@ -152,8 +152,8 @@ class GetProfiles extends CDataAbstractModuleFD16xxV3
                 continue;
             }
             $cells = preg_split('/\s+/', $trimmed);
-            // Expected columns: ID, Profile-name, CIR, PIR, CBS, PBS, Bind, BindByProfile
-            if (count($cells) < 8 || !ctype_digit($cells[0])) {
+            // ID, Profile-name, CIR, PIR, CBS, PBS, Bind[, BindByProfile] - last column is absent on some firmwares
+            if (count($cells) < 7 || !ctype_digit($cells[0])) {
                 continue;
             }
             $entries[] = [
@@ -164,7 +164,7 @@ class GetProfiles extends CDataAbstractModuleFD16xxV3
                 '_cbs' => $this->normalizeNumeric($cells[4]),
                 '_pbs' => $this->normalizeNumeric($cells[5]),
                 '_bind' => $this->normalizeNumeric($cells[6]),
-                '_bind_by_profile' => $this->normalizeNumeric($cells[7]),
+                '_bind_by_profile' => isset($cells[7]) ? $this->normalizeNumeric($cells[7]) : null,
             ];
         }
         return $entries;

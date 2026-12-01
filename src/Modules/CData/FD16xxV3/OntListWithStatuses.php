@@ -102,6 +102,10 @@ class OntListWithStatuses extends CDataAbstractModuleFD16xxV3
             );
             foreach ($resp as $oidName => $value) {
                 if ($value->error()) {
+                    if ($this->isNoSuch($value->error())) {
+                        $this->response = [];
+                        return $this;
+                    }
                     throw new Exception($value->error());
                 };
                 $data[$iface['id']]['interface'] = $iface;
@@ -136,6 +140,10 @@ class OntListWithStatuses extends CDataAbstractModuleFD16xxV3
                 )
             );
             if ($resp['ont.opStatus']->error()) {
+                if ($this->isNoSuch($resp['ont.opStatus']->error())) {
+                    $this->response = $this->allInterfaceStatuses = [];
+                    return $this;
+                }
                 throw new \Exception($resp['ont.opStatus']->error());
             }
 
@@ -152,6 +160,12 @@ class OntListWithStatuses extends CDataAbstractModuleFD16xxV3
         }
 
         return $this;
+    }
+
+    // OLT without registered ONUs (or missing ONU) answers No Such Instance/Object
+    protected function isNoSuch($error)
+    {
+        return stripos($error, 'No Such') !== false;
     }
 
     function fillBindStatuses(&$statuses)
