@@ -33,12 +33,14 @@
   arguments:
     - {name: interface, pattern: '^.*$', required: no}
   descr: Errors counters
+  integer_values: true
 
 #Module for get rmon data
 - name: rmon
   arguments:
     - {name: interface, pattern: '^.*$', required: no}
   descr: RMON statistic
+  integer_values: true
 
 #Module for get FDB
 - name: fdb
@@ -454,6 +456,7 @@
 
 - name: interface_counters
   descr: Traffic counters
+  integer_values: true
   arguments:
     - {name: interface, pattern: '.*', required: no}
     - {name: interface_type, pattern: '.*', required: no, values: ['PHYSICAL', 'ONU']}

@@ -322,14 +322,15 @@ class Core
         $module = $this->container->get("module.{$moduleName}");
 
 
-        $this->container->get(ModuleCollector::class)->getByName($moduleName)->validate($arguments);
+        $moduleConfig = $this->container->get(ModuleCollector::class)->getByName($moduleName);
+        $moduleConfig->validate($arguments);
 
         try {
             $this->logger->info("Run module {$moduleName}", [
                 'arguments' => $arguments,
                 'module' => $moduleName,
             ]);
-            $data = $module->run($arguments)->getPrettyFiltered($arguments);
+            $data = $moduleConfig->normalize($module->run($arguments)->getPrettyFiltered($arguments));
         } catch (\Throwable $e) {
             $this->logger->error("error execute module {$moduleName} - {$e->getMessage()}", [
                 'arguments' => $arguments,

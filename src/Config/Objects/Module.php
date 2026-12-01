@@ -13,6 +13,7 @@ class Module
     protected $name;
     protected $descr;
     protected $arguments;
+    protected $integerValues = false;
 
     /**
      * @return mixed
@@ -92,6 +93,7 @@ class Module
         if(isset($arr['descr'])) {
             $obj->setDescr($arr['descr']);
         }
+        $obj->integerValues = !empty($arr['integer_values']);
         return $obj;
     }
 
@@ -114,5 +116,30 @@ class Module
             }
         }
         return $this;
+    }
+
+    /**
+     * Module response post-processing declared in modules.yml (integer_values).
+     */
+    function normalize($data)
+    {
+        return $this->integerValues ? $this->toIntegers($data) : $data;
+    }
+
+    // целочисленные строки -> int (64 бит); объект interface не трогается, значения вне int64 остаются строкой
+    private function toIntegers($data)
+    {
+        if (is_array($data)) {
+            foreach ($data as $key => $value) {
+                if ($key !== 'interface') {
+                    $data[$key] = $this->toIntegers($value);
+                }
+            }
+            return $data;
+        }
+        if (is_string($data) && preg_match('/^-?(0|[1-9]\d*)$/', $data) && (string)(int)$data === $data) {
+            return (int)$data;
+        }
+        return $data;
     }
 }
