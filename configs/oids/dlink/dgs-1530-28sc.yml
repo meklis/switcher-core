@@ -1,0 +1,14 @@
+# DLINKSW-ENTITY-EXT-MIB
+- {name: sensors.temperature.board, oid: .1.3.6.1.4.1.171.14.5.1.1.1.1.4}
+- {name: dlinksw.cpu.util5sec, oid: .1.3.6.1.4.1.171.14.5.1.7.1.3}
+- {name: dlinksw.cpu.util1min, oid: .1.3.6.1.4.1.171.14.5.1.7.1.4}
+- {name: dlinksw.cpu.util5min, oid: .1.3.6.1.4.1.171.14.5.1.7.1.5}
+- {name: dlinksw.memory.total, oid: .1.3.6.1.4.1.171.14.5.1.4.1.3}
+- {name: dlinksw.memory.used, oid: .1.3.6.1.4.1.171.14.5.1.4.1.4}
+
+# DLINKSW-DDM-MIB, индекс ifIndex: temp m°C, vcc cV, bias mA, мощность 0.1 µW
+- {name: dlinksw.ddm.temp, oid: .1.3.6.1.4.1.171.14.72.1.4.1.1.1}
+- {name: dlinksw.ddm.voltage, oid: .1.3.6.1.4.1.171.14.72.1.4.1.1.7}
+- {name: dlinksw.ddm.bias, oid: .1.3.6.1.4.1.171.14.72.1.4.1.1.13}
+- {name: dlinksw.ddm.txPower, oid: .1.3.6.1.4.1.171.14.72.1.4.1.1.19}
+- {name: dlinksw.ddm.rxPower, oid: .1.3.6.1.4.1.171.14.72.1.4.1.1.25}

@@ -1,0 +1,35 @@
+models:
+ - name: D-link DGS-1530-28SC
+   key: dlink_dgs_1530_28sc
+   ports: 28
+   device_type: SWITCH
+   inputs:
+     - snmp
+     - console
+   oids:
+     - ./oids/dlink/dgs-1530-28sc.yml
+   detect: {description: ^DGS-1530-28SC, objid: ^.*171\.10\.133\.5\.3$}
+   extra:
+     console_conn_type: dlink
+     diag_linkup: false
+     console_commands_after_connect:
+       - disa clip
+   modules:
+     parse_interface: \SwitcherCore\Modules\Dlink\ParseInterface
+     fdb: \SwitcherCore\Modules\Dlink\Fdb\DefaultParser
+     link_info: \SwitcherCore\Modules\Dlink\Link\DefaultParser
+     interface_counters: \SwitcherCore\Modules\Dlink\Counters\DefaultParser
+     system: \SwitcherCore\Modules\Dlink\System\DefaultParser
+     vlans: \SwitcherCore\Modules\Dlink\Vlan\DlinkVlanParser
+     errors: \SwitcherCore\Modules\Dlink\Errors\DefaultParser
+     rmon: \SwitcherCore\Modules\Dlink\Rmon\DefaultParser
+     pvid: \SwitcherCore\Modules\Dlink\Vlan\PvidParser
+     vlans_by_port: \SwitcherCore\Modules\Dlink\Vlan\VlanByPorts
+     interface_descriptions: \SwitcherCore\Modules\Dlink\Link\Descriptions
+     interfaces_list: \SwitcherCore\Modules\Dlink\InterfacesList
+     lldp_info: \SwitcherCore\Modules\Dlink\LldpInfo
+     net_settings: \SwitcherCore\Modules\General\NetSettings
+     supported_modules: \SwitcherCore\Modules\General\SupportedModules
+     sys_resources: \SwitcherCore\Modules\Dlink\System\DlinkSwSystemResources
+     sys_temp: \SwitcherCore\Modules\General\SystemTemperatures
+     sfp_optical: \SwitcherCore\Modules\Dlink\SfpDiag\DlinkSwDdmParser
