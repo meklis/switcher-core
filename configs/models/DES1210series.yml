@@ -54,3 +54,104 @@ models:
      acl_v4_info: \SwitcherCore\Modules\Dlink\Acl\V4\DefaultParser
      acl_v6_info: \SwitcherCore\Modules\Dlink\Acl\V6\DefaultParser
      acl_ports_info: \SwitcherCore\Modules\Dlink\Acl\Ports\DefaultParser
+     sfp_optical: \SwitcherCore\Modules\Dlink\SfpDiag\SfpOpticalMwParser
+
+ - name: D-link DES-1210-28/ME/B3
+   key: dlink_des_1210_28_me_b3
+   ports: 28
+   device_type: SWITCH
+   inputs:
+     - snmp
+     - console
+   oids:
+     - ./oids/dlink/des-1210-28-me-b3.yml
+   detect: {description: ^DES-1210-28\/ME\/B3$,  objid: ^.*171.10.75.15.3$ }
+   extra:
+     ge_ports: [25,26,27,28]
+     diag_linkup: false
+     console_conn_type: dlink
+     console_commands_after_connect:
+       - disa clip
+   modules:
+     parse_interface: \SwitcherCore\Modules\Dlink\ParseInterface
+     bandwidth_info: \SwitcherCore\Modules\Dlink\BandwidthInfo
+     fdb: \SwitcherCore\Modules\Dlink\Fdb\DefaultParser
+     link_info: \SwitcherCore\Modules\Dlink\Link\DlinkDgs1210Parser
+     interface_counters: \SwitcherCore\Modules\Dlink\Counters\DefaultParser
+     system: \SwitcherCore\Modules\Dlink\System\DefaultParser
+     vlans: \SwitcherCore\Modules\Dlink\Vlan\DlinkVlanParser
+     cable_diag: \SwitcherCore\Modules\Dlink\CableDiag\DlinkParser
+     errors: \SwitcherCore\Modules\Dlink\Errors\DefaultParser
+     rmon: \SwitcherCore\Modules\Dlink\Rmon\DefaultParser
+     pvid: \SwitcherCore\Modules\Dlink\Vlan\PvidParser
+     clear_counters: \SwitcherCore\Modules\Dlink\ClearCounters
+     save_config: \SwitcherCore\Modules\Dlink\SaveConfig
+     reboot: \SwitcherCore\Modules\Dlink\Reboot
+     vlans_by_port: \SwitcherCore\Modules\Dlink\Vlan\VlanByPorts
+     ctrl_port_state: \SwitcherCore\Modules\Dlink\StatePortControl
+     ctrl_port_speed: \SwitcherCore\Modules\Dlink\SpeedPortControl
+     ctrl_port_descr: \SwitcherCore\Modules\Dlink\DescriptionPortControl
+     ctrl_vlan_state: \SwitcherCore\Modules\Dlink\VlanStateControl
+     ctrl_vlan_port: \SwitcherCore\Modules\Dlink\VlanPortControl
+     interface_descriptions: \SwitcherCore\Modules\Dlink\Link\Descriptions
+     interfaces_list: \SwitcherCore\Modules\Dlink\InterfacesList
+     console_command: \SwitcherCore\Modules\Dlink\RawConsoleCommand
+     multi_console_command: \SwitcherCore\Modules\Dlink\MultiRawConsoleCommand
+     lldp_info: \SwitcherCore\Modules\Dlink\LldpInfo
+     net_settings: \SwitcherCore\Modules\General\NetSettings
+     supported_modules: \SwitcherCore\Modules\General\SupportedModules
+     sys_temp: \SwitcherCore\Modules\General\SystemTemperatures
+     acl_v4_info: \SwitcherCore\Modules\Dlink\Acl\V4\DefaultParser
+     acl_v6_info: \SwitcherCore\Modules\Dlink\Acl\V6\DefaultParser
+     acl_ports_info: \SwitcherCore\Modules\Dlink\Acl\Ports\DefaultParser
+     sfp_optical: \SwitcherCore\Modules\Dlink\SfpDiag\SfpOpticalParser
+
+ - name: D-link DES-1210-52/ME/C1
+   key: dlink_des_1210_52_me_c1
+   ports: 52
+   device_type: SWITCH
+   inputs:
+     - snmp
+     - console
+   oids:
+     - ./oids/dlink/des-1210-52-me-c1.yml
+   detect: {description: ^DES-1210-52\/ME\/C1$,  objid: ^.*171.10.75.26.1$ }
+   extra:
+     ge_ports: [49,50,51,52]
+     diag_linkup: false
+     console_conn_type: dlink
+     console_commands_after_connect:
+       - disa clip
+   modules:
+     parse_interface: \SwitcherCore\Modules\Dlink\ParseInterface
+     bandwidth_info: \SwitcherCore\Modules\Dlink\BandwidthInfo
+     fdb: \SwitcherCore\Modules\Dlink\Fdb\DefaultParser
+     link_info: \SwitcherCore\Modules\Dlink\Link\DlinkDgs1210Parser
+     interface_counters: \SwitcherCore\Modules\Dlink\Counters\DefaultParser
+     system: \SwitcherCore\Modules\Dlink\System\DefaultParser
+     vlans: \SwitcherCore\Modules\Dlink\Vlan\DlinkVlanParser
+     cable_diag: \SwitcherCore\Modules\Dlink\CableDiag\DlinkParser
+     errors: \SwitcherCore\Modules\Dlink\Errors\DefaultParser
+     rmon: \SwitcherCore\Modules\Dlink\Rmon\DefaultParser
+     pvid: \SwitcherCore\Modules\Dlink\Vlan\PvidParser
+     clear_counters: \SwitcherCore\Modules\Dlink\ClearCounters
+     save_config: \SwitcherCore\Modules\Dlink\SaveConfig
+     reboot: \SwitcherCore\Modules\Dlink\Reboot
+     vlans_by_port: \SwitcherCore\Modules\Dlink\Vlan\VlanByPorts
+     ctrl_port_state: \SwitcherCore\Modules\Dlink\StatePortControl
+     ctrl_port_speed: \SwitcherCore\Modules\Dlink\SpeedPortControl
+     ctrl_port_descr: \SwitcherCore\Modules\Dlink\DescriptionPortControl
+     ctrl_vlan_state: \SwitcherCore\Modules\Dlink\VlanStateControl
+     ctrl_vlan_port: \SwitcherCore\Modules\Dlink\VlanPortControl
+     interface_descriptions: \SwitcherCore\Modules\Dlink\Link\Descriptions
+     interfaces_list: \SwitcherCore\Modules\Dlink\InterfacesList
+     console_command: \SwitcherCore\Modules\Dlink\RawConsoleCommand
+     multi_console_command: \SwitcherCore\Modules\Dlink\MultiRawConsoleCommand
+     lldp_info: \SwitcherCore\Modules\Dlink\LldpInfo
+     net_settings: \SwitcherCore\Modules\General\NetSettings
+     supported_modules: \SwitcherCore\Modules\General\SupportedModules
+     sys_temp: \SwitcherCore\Modules\General\SystemTemperatures
+     acl_v4_info: \SwitcherCore\Modules\Dlink\Acl\V4\DefaultParser
+     acl_v6_info: \SwitcherCore\Modules\Dlink\Acl\V6\DefaultParser
+     acl_ports_info: \SwitcherCore\Modules\Dlink\Acl\Ports\DefaultParser
+     sfp_optical: \SwitcherCore\Modules\Dlink\SfpDiag\SfpOpticalMwParser

@@ -72,7 +72,8 @@ class SfpOpticalParser extends SwitchesPortAbstractModule
                 foreach ($data as $d) {
                     $idx = Helper::getIndexByOid($d->getOid());
                     $value = $d->getValue();
-                    if(trim($value) == '-') {
+                    // '-' или пусто — модуль без DDM
+                    if(in_array(trim($value), ['-', ''], true)) {
                         $value = null;
                     } else {
                         $value = round($value, 2);

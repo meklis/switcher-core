@@ -48,7 +48,8 @@ class DlinkDgs1210Parser extends SwitchesPortAbstractModule
           }
           $indexCtrlType = [];
           foreach ($ctrl_type->fetchAll() as $d) {
-              $indexCtrlType[Helper::getIndexByOid($d->getOid(), 1)] = $d->getParsedValue();
+              // combo-порт: тип отдельно для меди и оптики (индекс <порт>.<медиа>)
+              $indexCtrlType[Helper::getIndexByOid($d->getOid(), 1) . '.' . Helper::getIndexByOid($d->getOid())] = $d->getParsedValue();
           }
 
 
@@ -62,7 +63,7 @@ class DlinkDgs1210Parser extends SwitchesPortAbstractModule
               }
               $response["{$port}-{$type}"]['interface'] = $this->parseInterface($port);
               $response["{$port}-{$type}"]['medium_type'] = $type;
-              $response["{$port}-{$type}"]['type'] = $indexCtrlType[Helper::getIndexByOid($d->getOid(), 1)];
+              $response["{$port}-{$type}"]['type'] = $indexCtrlType[$port . '.' . Helper::getIndexByOid($d->getOid())] ?? null;
               $response["{$port}-{$type}"]['last_change'] = null;
               $response["{$port}-{$type}"]['connector_present'] = null;
               $response["{$port}-{$type}"]['oper_status'] = $status;

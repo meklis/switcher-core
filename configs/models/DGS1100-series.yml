@@ -118,7 +118,7 @@ models:
      - console
    oids:
      - ./oids/dlink/dgs-2000-10.yml
-   detect: {description: ^DGS-2000-10,  objid: ^.*171.11.174.1000$ }
+   detect: {description: ^DGS-2000-10,  objid: ^.*171\.(10\.174\.1|11\.174\.1000)$ }
    extra:
      diag_linkup: false
      non_diag_ports: [9,10]
@@ -159,3 +159,4 @@ models:
      acl_v4_info: \SwitcherCore\Modules\Dlink\Acl\V4\DefaultParser
      acl_v6_info: \SwitcherCore\Modules\Dlink\Acl\V6\DefaultParser
      acl_ports_info: \SwitcherCore\Modules\Dlink\Acl\Ports\DefaultParser
+     sfp_optical: \SwitcherCore\Modules\Dlink\SfpDiag\SfpOpticalParser
