@@ -117,34 +117,51 @@ class OntOpticalInfoFD16 extends CDataAbstractModuleFD16xxV3
         if ($loadOnly === null || in_array('distance', $loadOnly)) {
             $optical[] = $this->oids->getOidByName('ont.distance');
         }
-        if (!$filter['interface']) {
-            $oids = [];
-            foreach ($this->getAllOntsIds(true) as $id) {
-                foreach ($optical as $optId) {
-                    if ($optId->getName() === 'ont.distance' || $optId->getName() === 'pon.portOpticalRxOfOnu') {
-                        $oids[] = Oid::init("{$optId->getOid()}.$id");
-                    } else {
-                        $oids[] = Oid::init("{$optId->getOid()}.$id.0.0");
+        // Старые прошивки индексируют оптику <onu>.0.0, новые - <onu>.0.<ifIndex PON-порта>
+        $needOptical = $loadOnly === null || array_intersect(['rx', 'tx', 'temp'], $loadOnly);
+        foreach ([false, true] as $byIfIndex) {
+            if (!$filter['interface']) {
+                $oids = [];
+                foreach ($this->getAllOntsIds(true) as $id) {
+                    foreach ($optical as $optId) {
+                        if ($optId->getName() === 'ont.distance' || $optId->getName() === 'pon.portOpticalRxOfOnu') {
+                            $oids[] = Oid::init("{$optId->getOid()}.$id");
+                        } else {
+                            $oids[] = Oid::init("{$optId->getOid()}.$id.0." . $this->getOpticalSuffix($id, $byIfIndex));
+                        }
                     }
                 }
-            }
 
-            $responses = $this->snmp->get($oids);
-            $this->response = $this->process($responses);
-        } else {
-            $oids = [];
-            foreach ($this->getOntIdsByInterface($filter['interface'], true) as $id) {
-                foreach ($optical as $optId) {
-                    if ($optId->getName() === 'ont.distance' || $optId->getName() === 'pon.portOpticalRxOfOnu') {
-                        $oids[] = Oid::init("{$optId->getOid()}.$id");
-                    } else {
-                        $oids[] = Oid::init("{$optId->getOid()}.$id.0.0");
+                $responses = $this->snmp->get($oids);
+                $this->response = $this->process($responses);
+            } else {
+                $oids = [];
+                foreach ($this->getOntIdsByInterface($filter['interface'], true) as $id) {
+                    foreach ($optical as $optId) {
+                        if ($optId->getName() === 'ont.distance' || $optId->getName() === 'pon.portOpticalRxOfOnu') {
+                            $oids[] = Oid::init("{$optId->getOid()}.$id");
+                        } else {
+                            $oids[] = Oid::init("{$optId->getOid()}.$id.0." . $this->getOpticalSuffix($id, $byIfIndex));
+                        }
                     }
                 }
+                $this->response = $this->process($this->snmp->get($oids));
             }
-            $this->response = $this->process($this->snmp->get($oids));
+            if (!$needOptical || !$this->response || array_filter($this->response, function ($e) {
+                    return $e['rx'] !== null || $e['tx'] !== null || $e['temp'] !== null;
+                })) {
+                break;
+            }
         }
         return $this;
+    }
+
+    private function getOpticalSuffix($id, $byIfIndex)
+    {
+        if (!$byIfIndex) {
+            return 0;
+        }
+        return $this->getPhysicalInterfaces()[$this->decodeSnmpOid($id)['parent']]['_snmp_id'];
     }
 }
 
