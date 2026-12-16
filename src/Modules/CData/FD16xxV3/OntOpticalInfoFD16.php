@@ -118,8 +118,10 @@ class OntOpticalInfoFD16 extends CDataAbstractModuleFD16xxV3
             $optical[] = $this->oids->getOidByName('ont.distance');
         }
         // Старые прошивки индексируют оптику <onu>.0.0, новые - <onu>.0.<ifIndex PON-порта>
+        // Если в кеше отмечена новая схема - сразу опрашиваем по ней
         $needOptical = $loadOnly === null || array_intersect(['rx', 'tx', 'temp'], $loadOnly);
-        foreach ([false, true] as $byIfIndex) {
+        $cachedByIfIndex = (bool)$this->getCache('OPTICAL_BY_IFINDEX');
+        foreach ($cachedByIfIndex ? [true, false] : [false, true] as $byIfIndex) {
             if (!$filter['interface']) {
                 $oids = [];
                 foreach ($this->getAllOntsIds(true) as $id) {
@@ -147,9 +149,13 @@ class OntOpticalInfoFD16 extends CDataAbstractModuleFD16xxV3
                 }
                 $this->response = $this->process($this->snmp->get($oids));
             }
-            if (!$needOptical || !$this->response || array_filter($this->response, function ($e) {
-                    return $e['rx'] !== null || $e['tx'] !== null || $e['temp'] !== null;
-                })) {
+            $hasOptical = $this->response && array_filter($this->response, function ($e) {
+                return $e['rx'] !== null || $e['tx'] !== null || $e['temp'] !== null;
+            });
+            if ($hasOptical && $byIfIndex && !$cachedByIfIndex) {
+                $this->setCache('OPTICAL_BY_IFINDEX', true, 10800);
+            }
+            if (!$needOptical || !$this->response || $hasOptical) {
                 break;
             }
         }
